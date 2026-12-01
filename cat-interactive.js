@@ -8,7 +8,6 @@
 
 (function () {
   let stage, avatarWrapper, avatarImg, speechBubble, tipTextEl;
-  let isHovering = false;
   let tipIndex = 0;
 
   const ECO_TIPS = [
@@ -61,7 +60,7 @@
       osc2.start(now);
       osc1.stop(now + 0.44);
       osc2.stop(now + 0.44);
-    } catch (e) {}
+    } catch (_err) {}
   }
 
   function initCatInteractive() {
@@ -74,10 +73,6 @@
     if (!stage || !avatarWrapper) return;
 
     // 1. Efecto Parallax 2.5D: El gato reacciona al cursor inclinándose y mirándolo suavemente
-    stage.addEventListener('mouseenter', () => {
-      isHovering = true;
-    });
-
     stage.addEventListener('mousemove', (e) => {
       const rect = stage.getBoundingClientRect();
       const x = e.clientX - rect.left;
@@ -94,21 +89,11 @@
     });
 
     stage.addEventListener('mouseleave', () => {
-      isHovering = false;
       avatarWrapper.style.transform = 'perspective(700px) rotateY(0deg) rotateX(0deg) translateX(0px) scale(1.0)';
     });
 
     // 2. Clic en el gato: Salto alegre, maullido y globo de diálogo con Eco-Tip
     stage.addEventListener('click', triggerCatCheer);
-
-    // 3. Botón externo "Saludar a Michi"
-    const cheerBtn = document.getElementById('cheer-cat-btn');
-    if (cheerBtn) {
-      cheerBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        triggerCatCheer();
-      });
-    }
   }
 
   function triggerCatCheer() {
@@ -134,13 +119,11 @@
 
     if (tipTextEl) tipTextEl.textContent = tip;
 
-    speechBubble.classList.remove('opacity-0', 'scale-90', 'pointer-events-none');
-    speechBubble.classList.add('opacity-100', 'scale-100');
+    speechBubble.classList.add('cat-speech-visible');
 
     clearTimeout(speechBubble._hideTimeout);
     speechBubble._hideTimeout = setTimeout(() => {
-      speechBubble.classList.remove('opacity-100', 'scale-100');
-      speechBubble.classList.add('opacity-0', 'scale-90', 'pointer-events-none');
+      speechBubble.classList.remove('cat-speech-visible');
     }, 6000);
   }
 
