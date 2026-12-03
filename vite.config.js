@@ -13,20 +13,26 @@ function copyRootScriptsAndAssets() {
     'hero-lomo-saltado.png',
     'hero-salad.jpg',
     'cat-orange-tabby.png',
+    'cat-box-cart.png',
     'bg-greenhouse-cafe.jpg',
     'logo-rescate-local.png',
   ]
 
+  let outDirPath = ''
+
   return {
     name: 'copy-root-scripts-and-assets',
+    configResolved(config) {
+      outDirPath = path.resolve(config.root, config.build.outDir)
+    },
     closeBundle() {
       const rootDir = process.cwd()
-      const distDir = path.resolve(rootDir, 'dist')
-      if (!fs.existsSync(distDir)) return
+      const targetDir = outDirPath || path.resolve(rootDir, 'dist')
+      if (!fs.existsSync(targetDir)) return
 
       for (const file of filesToCopy) {
         const src = path.resolve(rootDir, file)
-        const dest = path.resolve(distDir, file)
+        const dest = path.resolve(targetDir, file)
         if (fs.existsSync(src)) {
           fs.copyFileSync(src, dest)
         }

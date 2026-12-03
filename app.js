@@ -138,7 +138,8 @@ let state = {
   currentBookingOfferId: null,
   bookingQuantity: 1,
   activeQRReservationId: null,
-  totalSavedKg: 48.2
+  totalSavedKg: 48.2,
+  uploadedOfferImageDataUrl: ''
 };
 
 function initApp() {
@@ -155,16 +156,34 @@ function initApp() {
   ];
   if (savedKg) state.totalSavedKg = parseFloat(savedKg);
 
+  const selectEl = document.getElementById('pub-store-select');
+  if (selectEl) {
+    const existing = new Set(Array.from(selectEl.options).map(o => o.value));
+    state.registeredMerchants.forEach(m => {
+      if (!existing.has(m.name)) {
+        const opt = document.createElement('option');
+        opt.value = m.name;
+        opt.textContent = `${m.name} (${m.landmark})`;
+        selectEl.appendChild(opt);
+        existing.add(m.name);
+      }
+    });
+  }
+
   renderOffers();
   updateCartBadge();
   startLiveTimers();
 }
 
 function saveState() {
-  localStorage.setItem('rl_iquitos_offers', JSON.stringify(state.offers));
-  localStorage.setItem('rl_iquitos_reservations', JSON.stringify(state.reservations));
-  localStorage.setItem('rl_iquitos_merchants', JSON.stringify(state.registeredMerchants));
-  localStorage.setItem('rl_iquitos_kg', state.totalSavedKg.toString());
+  try {
+    localStorage.setItem('rl_iquitos_offers', JSON.stringify(state.offers));
+    localStorage.setItem('rl_iquitos_reservations', JSON.stringify(state.reservations));
+    localStorage.setItem('rl_iquitos_merchants', JSON.stringify(state.registeredMerchants));
+    localStorage.setItem('rl_iquitos_kg', state.totalSavedKg.toString());
+  } catch (err) {
+    console.warn('No se pudo persistir todo el estado en localStorage:', err);
+  }
 }
 
 // 3. Temporizadores en Vivo (JavaScript Puro Sin Deriva)
@@ -476,9 +495,11 @@ function confirmReservation() {
     store: offer.store,
     landmark: offer.landmark,
     address: offer.address,
+    image: offer.image,
     quantity: state.bookingQuantity,
     totalPrice: offer.isFree ? 0 : (offer.rescuePrice * state.bookingQuantity),
     isFree: offer.isFree,
+    impactKg: offer.impactKg * state.bookingQuantity,
     deadline: deadlineStr,
     status: 'active',
     timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
@@ -546,38 +567,81 @@ function toggleReservationsDrawer() {
   }
 }
 
+function cancelReservation(resId) {
+  const idx = state.reservations.findIndex(r => r.id === resId && r.status === 'active');
+  if (idx === -1) return;
+
+  const res = state.reservations[idx];
+  const offer = state.offers.find(o => o.id === res.offerId);
+  if (offer) {
+    offer.stock += res.quantity;
+  }
+
+  state.totalSavedKg = Math.max(0, state.totalSavedKg - (parseFloat(res.impactKg) || 0));
+  state.reservations.splice(idx, 1);
+
+  saveState();
+  renderOffers();
+  renderDrawerList();
+  updateCartBadge();
+
+  showToast(`🗑️ Pedido #${resId} cancelado. El stock volvió a quedar disponible.`);
+}
+
 function renderDrawerList() {
   const container = document.getElementById('drawer-items-list');
   const emptyState = document.getElementById('drawer-empty-state');
+  const summaryFooter = document.getElementById('drawer-summary-footer');
+  const totalSolesEl = document.getElementById('drawer-total-soles');
+  const totalCountEl = document.getElementById('drawer-total-count');
 
   const activeRes = state.reservations.filter(r => r.status === 'active');
 
   if (activeRes.length === 0) {
     container.innerHTML = '';
     emptyState.classList.remove('hidden');
+    if (summaryFooter) summaryFooter.classList.add('hidden');
+    if (totalSolesEl) totalSolesEl.textContent = 'S/ 0.00';
+    if (totalCountEl) totalCountEl.textContent = 'Canjea en el local con tu código QR';
     return;
   }
 
   emptyState.classList.add('hidden');
+  if (summaryFooter) summaryFooter.classList.remove('hidden');
+
+  const totalSoles = activeRes.reduce((sum, r) => sum + (r.isFree ? 0 : Number(r.totalPrice || 0)), 0);
+  if (totalSolesEl) totalSolesEl.textContent = `S/ ${totalSoles.toFixed(2)}`;
+  if (totalCountEl) totalCountEl.textContent = `${activeRes.length} alimento(s) reservado(s) en Iquitos`;
 
   container.innerHTML = activeRes.map(res => `
-    <div class="bg-[#092B1F] p-4 rounded-2xl border border-emerald-500/30 shadow-md space-y-2">
+    <div class="bg-[#092B1F] p-4 rounded-2xl border border-emerald-500/30 shadow-md space-y-2.5">
       <div class="flex items-center justify-between">
         <span class="text-xs font-black font-mono text-emerald-300">#${res.id}</span>
-        <span class="text-[10px] font-bold bg-amber-400 text-slate-950 px-2 py-0.5 rounded-full">Listo para recoger</span>
+        <span class="text-[10px] font-bold bg-amber-400 text-slate-950 px-2 py-0.5 rounded-full">${res.quantity}x · Listo para recoger</span>
       </div>
-      <h4 class="font-bold text-sm text-white">${res.title}</h4>
-      <p class="text-xs text-emerald-200/70">${res.store} • ${res.landmark}</p>
+      <div class="flex items-start gap-3">
+        ${res.image ? `<img src="${res.image}" alt="${res.title}" class="w-12 h-12 rounded-xl object-cover border border-emerald-500/30 shrink-0">` : ''}
+        <div class="min-w-0 flex-1">
+          <h4 class="font-bold text-sm text-white leading-snug">${res.title}</h4>
+          <p class="text-xs text-emerald-200/70 truncate">${res.store} • ${res.landmark}</p>
+        </div>
+      </div>
       
       <div class="flex items-center justify-between pt-2 border-t border-emerald-500/20 text-xs">
         <span class="text-emerald-300/80">Límite: <strong>${res.deadline} h</strong></span>
-        <span class="font-black text-emerald-300 text-sm">${res.isFree ? 'GRATIS' : 'S/ ' + res.totalPrice.toFixed(2)}</span>
+        <span class="font-black text-emerald-300 text-sm">${res.isFree ? 'GRATIS' : 'S/ ' + Number(res.totalPrice).toFixed(2)}</span>
       </div>
 
-      <button onclick="toggleReservationsDrawer(); openQRModal('${res.id}')" class="w-full py-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black rounded-xl transition flex items-center justify-center gap-1.5 mt-1 shadow-sm">
-        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3"/></svg>
-        <span>Ver Código QR de Retiro</span>
-      </button>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+        <button onclick="toggleReservationsDrawer(); openQRModal('${res.id}')" class="w-full py-2 px-3 bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black rounded-xl transition flex items-center justify-center gap-1.5 shadow-sm">
+          <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3"/></svg>
+          <span>Ver QR</span>
+        </button>
+
+        <button onclick="cancelReservation('${res.id}')" class="w-full py-2 px-3 bg-rose-500/20 hover:bg-rose-500/35 text-rose-200 hover:text-white border border-rose-400/50 text-xs font-extrabold rounded-xl transition flex items-center justify-center gap-1.5 shadow-sm">
+          <span>✕ Cancelar pedido</span>
+        </button>
+      </div>
     </div>
   `).join('');
 }
@@ -595,10 +659,94 @@ function updateCartBadge() {
   }
 }
 
-// 9. MÓDULO DE COMERCIO: REGISTRO Y PUBLICACIÓN EN IQUITOS
-function openMerchantModal() {
+// 9. MÓDULO DE COMERCIO Y PUBLICACIÓN CIUDADANA EN IQUITOS
+function openMerchantModal(initialTab) {
   const modal = document.getElementById('merchant-modal');
   modal.classList.remove('opacity-0', 'pointer-events-none');
+  if (initialTab) {
+    switchMerchantTab(initialTab);
+  }
+}
+
+function togglePublisherType(type) {
+  const businessBox = document.getElementById('pub-business-box');
+  const citizenBox = document.getElementById('pub-citizen-box');
+  if (!businessBox || !citizenBox) return;
+
+  if (type === 'citizen') {
+    businessBox.classList.add('hidden');
+    citizenBox.classList.remove('hidden');
+  } else {
+    businessBox.classList.remove('hidden');
+    citizenBox.classList.add('hidden');
+  }
+}
+
+function handlePhotoUpload(event) {
+  const file = event.target.files && event.target.files[0];
+  const previewImg = document.getElementById('pub-photo-preview');
+  const previewPlaceholder = document.getElementById('pub-photo-placeholder');
+  const clearBtn = document.getElementById('pub-photo-clear-btn');
+  const dropzone = document.getElementById('pub-photo-dropzone');
+
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = function (loadEvent) {
+    const img = new Image();
+    img.onload = function () {
+      const maxDim = 720;
+      let w = img.width;
+      let h = img.height;
+      if (w > maxDim || h > maxDim) {
+        if (w > h) {
+          h = Math.round((h * maxDim) / w);
+          w = maxDim;
+        } else {
+          w = Math.round((w * maxDim) / h);
+          h = maxDim;
+        }
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, w, h);
+
+      const compressed = canvas.toDataURL('image/jpeg', 0.82);
+      state.uploadedOfferImageDataUrl = compressed;
+
+      if (previewImg) {
+        previewImg.src = compressed;
+        previewImg.classList.remove('hidden');
+      }
+      if (previewPlaceholder) previewPlaceholder.classList.add('hidden');
+      if (clearBtn) clearBtn.classList.remove('hidden');
+      if (dropzone) {
+        dropzone.classList.remove('border-rose-400');
+        dropzone.classList.add('border-emerald-400/60');
+      }
+      showToast('📸 ¡Foto real del producto cargada correctamente!');
+    };
+    img.src = loadEvent.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function clearUploadedPhoto() {
+  state.uploadedOfferImageDataUrl = '';
+  const input = document.getElementById('pub-photo-file');
+  const previewImg = document.getElementById('pub-photo-preview');
+  const previewPlaceholder = document.getElementById('pub-photo-placeholder');
+  const clearBtn = document.getElementById('pub-photo-clear-btn');
+
+  if (input) input.value = '';
+  if (previewImg) {
+    previewImg.src = '';
+    previewImg.classList.add('hidden');
+  }
+  if (previewPlaceholder) previewPlaceholder.classList.remove('hidden');
+  if (clearBtn) clearBtn.classList.add('hidden');
 }
 
 function closeMerchantModal() {
@@ -656,7 +804,13 @@ function registerNewMerchant(e) {
 
 function publishNewOffer(e) {
   e.preventDefault();
-  const store = document.getElementById('pub-store-select').value;
+  const pubTypeEl = document.querySelector('input[name="pub-type"]:checked');
+  const isCitizen = pubTypeEl && pubTypeEl.value === 'citizen';
+
+  const store = isCitizen
+    ? (document.getElementById('pub-citizen-name').value.trim() || 'Ciudadano Solidario de Iquitos')
+    : document.getElementById('pub-store-select').value;
+
   const title = document.getElementById('pub-offer-title').value.trim();
   const category = document.getElementById('pub-offer-cat').value;
   const origPrice = parseFloat(document.getElementById('pub-orig-price').value) || 15.00;
@@ -666,24 +820,26 @@ function publishNewOffer(e) {
   const minutes = parseInt(document.getElementById('pub-duration-mins').value) || 75;
   const landmark = document.getElementById('pub-store-landmark').value;
 
+  if (!state.uploadedOfferImageDataUrl) {
+    const dropzone = document.getElementById('pub-photo-dropzone');
+    if (dropzone) {
+      dropzone.classList.remove('border-emerald-400/60');
+      dropzone.classList.add('border-rose-400');
+    }
+    showToast('📸 Obligatorio: sube una foto real del alimento antes de publicar');
+    return;
+  }
+
   if (!title) {
     showToast('⚠️ Ingresa el nombre del alimento a rescatar');
     return;
   }
 
-  const categoryImages = {
-    selvatico: 'hero-lomo-saltado.png',
-    panaderia: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=700&q=80',
-    mercado: 'https://images.unsplash.com/photo-1610832958506-aa56368176cf?auto=format&fit=crop&w=700&q=80',
-    jugos: 'https://images.unsplash.com/photo-1551024709-8f23befc6f87?auto=format&fit=crop&w=700&q=80',
-    gratis: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=700&q=80'
-  };
-
   const newOffer = {
     id: 'off-iq-' + Date.now(),
     title: title,
-    store: store,
-    category: category,
+    store: isCitizen ? `👤 ${store}` : store,
+    category: isFree ? 'gratis' : category,
     landmark: landmark,
     address: 'Iquitos, Loreto',
     originalPrice: origPrice,
@@ -692,17 +848,19 @@ function publishNewOffer(e) {
     stock: stock,
     initialStock: stock,
     secondsLeft: minutes * 60,
-    image: categoryImages[category] || categoryImages.selvatico,
+    image: state.uploadedOfferImageDataUrl,
     impactKg: (stock * 1.5).toFixed(1),
-    badgeText: 'Publicación Reciente'
+    badgeText: 'Foto Real Verificada'
   };
 
   state.offers.unshift(newOffer);
   saveState();
   renderOffers();
+  clearUploadedPhoto();
+  document.getElementById('pub-offer-title').value = '';
   closeMerchantModal();
 
-  showToast(`🚀 ¡Oferta "${title}" publicada en Iquitos con temporizador activo!`);
+  showToast(`🚀 ¡Oferta "${title}" publicada con foto real en Iquitos!`);
   scrollToOffers();
 }
 

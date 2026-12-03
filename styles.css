@@ -468,3 +468,67 @@ body {
   border-right: 9px solid transparent;
   border-top: 9px solid #34D399;
 }
+
+/* ========================================================
+   CARRITO GATITO EN CAJA & BOTÓN FLOTANTE PUBLICAR EXCEDENTES
+   ======================================================== */
+.nav-cat-cart-btn {
+  background: linear-gradient(145deg, rgba(16, 185, 129, 0.22) 0%, rgba(6, 32, 22, 0.9) 100%);
+  border: 1.5px solid rgba(52, 211, 153, 0.55);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45), 0 0 12px rgba(52, 211, 153, 0.25);
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s ease;
+}
+
+.nav-cat-cart-btn:hover {
+  transform: scale(1.08) rotate(-3deg);
+  border-color: #34D399;
+}
+
+.publish-floating-btn {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(125deg, #34D399 0%, #10B981 45%, #2DD4BF 80%, #A7F3D0 100%);
+  background-size: 200% 200%;
+  color: #03140D;
+  border: 2px solid rgba(236, 253, 245, 0.8);
+  box-shadow: 0 18px 42px -6px rgba(16, 185, 129, 0.65), 0 0 32px rgba(52, 211, 153, 0.5);
+  animation: publish-float 3.2s ease-in-out infinite, jade-shift 4.5s ease infinite;
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+}
+
+.publish-floating-btn:hover {
+  transform: translateY(-4px) scale(1.05);
+  box-shadow: 0 24px 50px -4px rgba(16, 185, 129, 0.8), 0 0 42px rgba(52, 211, 153, 0.72);
+}
+
+.publish-floating-btn:active {
+  transform: scale(0.97);
+}
+
+.publish-floating-btn::after {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -65%;
+  width: 45%;
+  height: 200%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+  transform: rotate(22deg);
+  animation: publish-shine 3.6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes publish-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+@keyframes jade-shift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+@keyframes publish-shine {
+  0%, 55% { left: -65%; }
+  100% { left: 135%; }
+}

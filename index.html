@@ -67,8 +67,8 @@
     </div>
     
     <div class="flex items-center space-x-3 text-emerald-200">
-      <button onclick="openMerchantModal()" class="text-[11px] font-bold text-amber-300 hover:text-amber-200 flex items-center gap-1 bg-amber-500/10 px-2.5 py-1 rounded-full border border-amber-400/30 transition">
-        <span>🏪 ¿Eres comerciante en Iquitos?</span>
+      <button onclick="openMerchantModal('publish')" class="text-[11px] font-bold text-amber-300 hover:text-amber-200 flex items-center gap-1 bg-amber-500/10 px-2.5 py-1 rounded-full border border-amber-400/30 transition">
+        <span>📸 ¿Comercio o vecino con comida sobrante?</span>
         <span class="underline">Publica tu excedente aquí</span>
       </button>
       <span class="hidden sm:inline text-emerald-400 font-bold">•</span>
@@ -135,23 +135,24 @@
           <a href="#seccion-ofertas" class="hover:text-emerald-300 transition">Menú</a>
           <a href="#como-funciona" class="hover:text-emerald-300 transition">Nuestra Causa</a>
           <a href="#contacto" class="hover:text-emerald-300 transition">Contacto</a>
-          <button onclick="openMerchantModal()" class="hover:text-white text-amber-300 transition flex items-center gap-1">
-            <span>Comercios</span>
-            <span class="bg-amber-400/20 text-amber-300 text-[10px] px-1.5 py-0.2 rounded-full font-bold">RUC/DNI</span>
+          <button onclick="openMerchantModal('publish')" class="hover:text-white text-amber-300 transition flex items-center gap-1">
+            <span>Publicar</span>
+            <span class="bg-amber-400/20 text-amber-300 text-[10px] px-1.5 py-0.2 rounded-full font-bold">Comercios y Vecinos</span>
           </button>
         </div>
 
-        <!-- Acciones Derecha (Buscador, Carrito en S/ y Botón Pedir Ahora) -->
+        <!-- Acciones Derecha (Buscador, Gatito en Caja Carrito en S/ y Botón Pedir Ahora) -->
         <div class="flex items-center space-x-3.5">
           
           <button onclick="scrollToOffers()" class="w-9 h-9 rounded-full glass-pill-dark hover:bg-emerald-800/80 flex items-center justify-center text-emerald-200 hover:text-white transition" title="Buscar ofertas">
             <svg class="w-4.5 h-4.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
           </button>
 
-          <!-- Carrito con contador dinámico en S/ -->
-          <button onclick="toggleReservationsDrawer()" class="w-9 h-9 rounded-full glass-pill-dark hover:bg-emerald-800/80 flex items-center justify-center text-emerald-200 hover:text-white transition relative" title="Mis Reservas">
-            <svg class="w-4.5 h-4.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
-            <span id="nav-cart-badge" class="hidden absolute -top-1 -right-1 w-5 h-5 bg-amber-400 text-slate-950 rounded-full text-[10px] font-black flex items-center justify-center ring-2 ring-[#062016]">
+          <!-- Carrito Gatito en Caja con contador dinámico -->
+          <button id="nav-cat-cart-btn" onclick="toggleReservationsDrawer()" class="nav-cat-cart-btn px-2 py-1 rounded-2xl flex items-center gap-1.5 relative" title="Mis Reservas (Gatito en Caja)">
+            <img src="cat-box-cart.png" alt="Carrito Gatito en Caja" class="h-10 sm:h-11 w-auto object-contain drop-shadow-[0_2px_6px_rgba(0,0,0,0.5)]">
+            <span class="hidden sm:inline text-xs font-black text-emerald-200 pr-1">Reservas</span>
+            <span id="nav-cart-badge" class="hidden absolute -top-2 -right-2 min-w-[21px] h-[21px] px-1 bg-amber-400 text-slate-950 rounded-full text-[10px] font-black flex items-center justify-center ring-2 ring-[#062016] shadow-md">
               0
             </span>
           </button>
@@ -516,6 +517,46 @@
     </section>
 
     <!-- ========================================================
+         SECCIÓN: PUBLICACIÓN CIUDADANA Y MICROEMPRESAS (BOTÓN GIGANTE)
+         ======================================================== -->
+    <section class="my-8">
+      <div class="jade-card p-6 sm:p-8 lg:p-10 border-2 border-emerald-400/45 bg-gradient-to-r from-[#092C1F] via-[#0F4A34] to-[#062016] shadow-2xl flex flex-col lg:flex-row items-center justify-between gap-6">
+        <div class="space-y-2.5 max-w-2xl text-center lg:text-left">
+          <div class="inline-flex items-center gap-2 bg-emerald-950/90 px-3.5 py-1 rounded-full border border-emerald-400/40 text-[11px] font-black uppercase tracking-wider text-emerald-300">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span>MICROEMPRESAS Y CIUDADANOS DE IQUITOS</span>
+          </div>
+          <h3 class="text-2xl sm:text-3xl font-black text-white leading-tight">
+            ¿Comercio o vecino con comida fresca sobrante hoy?
+          </h3>
+          <p class="text-xs sm:text-sm text-emerald-100/85 leading-relaxed">
+            Panaderías, restaurantes, puestos de mercados y <strong>cualquier persona</strong> pueden registrarse y publicar sus excedentes diarios subiendo una <strong>foto real obligatoria</strong> para que los vecinos verifiquen la calidad antes de reservar.
+          </p>
+          <div class="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-1 text-xs">
+            <button onclick="openMerchantModal('register')" class="text-amber-300 hover:text-amber-200 underline font-bold transition">
+              🏢 Registrar microempresa o cuenta ciudadana (RUC/DNI)
+            </button>
+          </div>
+        </div>
+
+        <button onclick="openMerchantModal('publish')" class="publish-floating-btn w-full lg:w-auto px-8 sm:px-10 py-5 rounded-3xl flex items-center justify-center gap-4 text-left shrink-0 cursor-pointer">
+          <span class="w-12 h-12 rounded-2xl bg-[#03140D]/15 border border-[#03140D]/25 flex items-center justify-center text-3xl shrink-0">
+            📸
+          </span>
+          <div>
+            <span class="block text-[11px] font-black uppercase tracking-widest text-[#062016]/85">
+              COMERCIOS Y VECINOS
+            </span>
+            <span class="block text-lg sm:text-xl font-black tracking-tight text-[#03140D] leading-tight">
+              PUBLICAR EXCEDENTES
+            </span>
+          </div>
+          <svg class="w-6 h-6 text-[#03140D] shrink-0" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- ========================================================
          SECCIÓN: OFERTAS ACTIVAS CON TEMPORIZADORES EN SOLES
          ======================================================== -->
     <section id="seccion-ofertas" class="pt-8 pb-12">
@@ -581,7 +622,7 @@
 
 
   <!-- ========================================================
-       MODAL: REGISTRO Y PUBLICACIÓN PARA MICROEMPRESAS DE IQUITOS
+       MODAL: REGISTRO Y PUBLICACIÓN (MICROEMPRESAS Y CIUDADANOS)
        ======================================================== -->
   <div id="merchant-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 opacity-0 pointer-events-none modal-backdrop-smooth">
     <div onclick="closeMerchantModal()" class="absolute inset-0 bg-slate-950/85 backdrop-blur-xs"></div>
@@ -590,33 +631,75 @@
       
       <div class="flex items-center justify-between pb-3 border-b border-emerald-500/20">
         <div>
-          <span class="text-[10px] font-black uppercase text-amber-300 tracking-wider">PANEL DE COMERCIO · IQUITOS</span>
-          <h3 class="font-extrabold text-base text-white">Comercios y Puestos de Iquitos</h3>
+          <span class="text-[10px] font-black uppercase text-amber-300 tracking-wider">MICROEMPRESAS Y CIUDADANOS · IQUITOS</span>
+          <h3 class="font-extrabold text-base text-white">Publicar Excedentes o Registrarme</h3>
         </div>
         <button onclick="closeMerchantModal()" class="w-8 h-8 rounded-full bg-[#062016] text-emerald-300 hover:text-white flex items-center justify-center transition border border-emerald-500/20">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
       </div>
 
-      <!-- Selector de Pestañas: Registro vs Publicar -->
+      <!-- Selector de Pestañas: Publicar vs Registrar -->
       <div class="flex bg-[#062016] p-1 rounded-2xl my-4 border border-emerald-500/30">
         <button onclick="switchMerchantTab('publish')" id="tab-btn-publish" class="flex-1 py-2 text-xs font-bold rounded-xl bg-emerald-500 text-slate-950 shadow-md transition">
-          ⚡ Publicar Excedente
+          📸 Publicar Excedente
         </button>
         <button onclick="switchMerchantTab('register')" id="tab-btn-register" class="flex-1 py-2 text-xs font-bold rounded-xl text-emerald-200 hover:text-white transition">
-          🏢 Registrar Microempresa
+          🏢 Registrar Comercio / Persona
         </button>
       </div>
 
-      <!-- 1. FORMULARIO DE PUBLICACIÓN DE EXCEDENTE -->
+      <!-- 1. FORMULARIO DE PUBLICACIÓN DE EXCEDENTE (FOTO REAL OBLIGATORIA) -->
       <form id="merchant-publish-form" onsubmit="publishNewOffer(event)" class="space-y-4">
-        <div>
-          <label class="block text-[11px] font-bold text-emerald-300 uppercase mb-1">Selecciona tu Comercio</label>
+        
+        <!-- Selector: Microempresa o Ciudadano -->
+        <div class="grid grid-cols-2 gap-2.5 bg-[#062016] p-2 rounded-2xl border border-emerald-500/30 text-xs">
+          <label class="flex items-center gap-2 p-2 rounded-xl cursor-pointer hover:bg-emerald-950/60">
+            <input type="radio" name="pub-type" value="business" checked onchange="togglePublisherType('business')" class="accent-emerald-400">
+            <span class="font-bold text-emerald-200">🏪 Microempresa</span>
+          </label>
+          <label class="flex items-center gap-2 p-2 rounded-xl cursor-pointer hover:bg-emerald-950/60">
+            <input type="radio" name="pub-type" value="citizen" onchange="togglePublisherType('citizen')" class="accent-emerald-400">
+            <span class="font-bold text-amber-300">👤 Ciudadano / Vecino</span>
+          </label>
+        </div>
+
+        <div id="pub-business-box">
+          <label class="block text-[11px] font-bold text-emerald-300 uppercase mb-1">Selecciona tu Comercio o Mercado</label>
           <select id="pub-store-select" class="w-full bg-[#062016] border border-emerald-500/30 rounded-xl p-2.5 text-xs text-white outline-none focus:border-emerald-400">
             <option value="Huarique Amazónico El Rincón del Juane">Huarique Amazónico El Rincón del Juane (Plaza de Armas)</option>
             <option value="Panadería & Pastelería La Loretana">Panadería & Pastelería La Loretana (Plaza 28 de Julio)</option>
             <option value="Puesto Doña Maritza">Puesto Doña Maritza (Mercado Central)</option>
           </select>
+        </div>
+
+        <div id="pub-citizen-box" class="hidden">
+          <label class="block text-[11px] font-bold text-amber-300 uppercase mb-1">Tu Nombre o Familia en Iquitos</label>
+          <input type="text" id="pub-citizen-name" placeholder="Ej: Familia Escalante - Cercado de Iquitos" class="w-full bg-[#062016] border border-emerald-500/30 rounded-xl p-2.5 text-xs text-white outline-none focus:border-emerald-400">
+        </div>
+
+        <!-- FOTO REAL OBLIGATORIA -->
+        <div id="pub-photo-dropzone" class="bg-[#062016] p-3.5 rounded-2xl border-2 border-dashed border-emerald-400/60 space-y-2.5 transition-colors">
+          <div class="flex items-center justify-between gap-2">
+            <label for="pub-photo-file" class="text-[11px] font-bold text-emerald-300 uppercase flex items-center gap-1.5">
+              <span>📸 Foto Real del Producto</span>
+              <span class="bg-rose-500/25 text-rose-200 border border-rose-400/50 text-[9px] px-1.5 py-0.5 rounded font-black">OBLIGATORIO</span>
+            </label>
+            <button type="button" id="pub-photo-clear-btn" onclick="clearUploadedPhoto()" class="hidden text-[11px] font-bold text-rose-300 hover:text-rose-200 underline">
+              Quitar foto
+            </button>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <div class="w-20 h-20 rounded-xl bg-[#092D1F] border border-emerald-500/30 overflow-hidden flex items-center justify-center shrink-0">
+              <img id="pub-photo-preview" src="" alt="Vista previa obligatoria" class="hidden w-full h-full object-cover">
+              <span id="pub-photo-placeholder" class="text-2xl">📷</span>
+            </div>
+            <div class="flex-1 space-y-1">
+              <input type="file" id="pub-photo-file" accept="image/*" onchange="handlePhotoUpload(event)" class="block w-full text-[11px] text-emerald-200 file:mr-2 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-black file:bg-emerald-400 file:text-slate-950 hover:file:bg-emerald-300 cursor-pointer">
+              <p class="text-[10px] text-emerald-200/70">Sube una foto real para que los clientes verifiquen la calidad antes de reservar.</p>
+            </div>
+          </div>
         </div>
 
         <div>
@@ -684,11 +767,11 @@
         </button>
       </form>
 
-      <!-- 2. FORMULARIO DE REGISTRO DE MICROEMPRESA -->
+      <!-- 2. FORMULARIO DE REGISTRO DE MICROEMPRESA O CIUDADANO -->
       <form id="merchant-register-form" onsubmit="registerNewMerchant(event)" class="space-y-4 hidden">
         <div>
-          <label class="block text-[11px] font-bold text-emerald-300 uppercase mb-1">Nombre Comercial del Local o Puesto</label>
-          <input type="text" id="reg-store-name" placeholder="Ej: Panadería Amazonía Dulce" required class="w-full bg-[#062016] border border-emerald-500/30 rounded-xl p-2.5 text-xs text-white outline-none focus:border-emerald-400">
+          <label class="block text-[11px] font-bold text-emerald-300 uppercase mb-1">Nombre Comercial, Puesto o Nombre Personal</label>
+          <input type="text" id="reg-store-name" placeholder="Ej: Panadería Amazonía Dulce o Familia Ríos" required class="w-full bg-[#062016] border border-emerald-500/30 rounded-xl p-2.5 text-xs text-white outline-none focus:border-emerald-400">
         </div>
 
         <div class="grid grid-cols-2 gap-3">
@@ -724,20 +807,20 @@
 
 
   <!-- ========================================================
-       DRAWER: MIS RESERVAS EN IQUITOS (CARRITO EN S/)
+       DRAWER: MIS RESERVAS EN IQUITOS (GATITO EN CAJA + CANCELACIÓN)
        ======================================================== -->
   <div id="drawer-backdrop" onclick="toggleReservationsDrawer()" class="fixed inset-0 bg-slate-950/75 backdrop-blur-xs z-50 opacity-0 pointer-events-none transition-opacity duration-300"></div>
 
   <div id="reservations-drawer" class="fixed top-0 right-0 bottom-0 w-full max-w-md bg-[#062016] z-50 shadow-2xl transform translate-x-full transition-transform duration-300 ease-out flex flex-col border-l border-emerald-500/30">
     
     <div class="p-5 bg-[#092D1F] border-b border-emerald-500/20 flex items-center justify-between">
-      <div class="flex items-center space-x-2.5">
-        <div class="w-8 h-8 rounded-xl bg-emerald-500 text-slate-950 flex items-center justify-center font-bold">
-          🎟️
+      <div class="flex items-center space-x-3">
+        <div class="w-11 h-11 rounded-2xl bg-[#062016] border border-emerald-400/50 flex items-center justify-center p-1 shadow-md">
+          <img src="cat-box-cart.png" alt="Gatito en Caja" class="w-full h-full object-contain">
         </div>
         <div>
           <h3 class="font-extrabold text-base text-white">Mis Reservas en Iquitos</h3>
-          <p class="text-[11px] text-emerald-300/80">Canjea en el local con tu código QR</p>
+          <p id="drawer-total-count" class="text-[11px] text-emerald-300/80">Canjea en el local con tu código QR</p>
         </div>
       </div>
       <button onclick="toggleReservationsDrawer()" class="w-8 h-8 rounded-full bg-[#062016] text-emerald-300 hover:text-white flex items-center justify-center transition border border-emerald-500/20">
@@ -749,23 +832,9 @@
       <!-- Inyección dinámica con app.js -->
     </div>
 
-    <!-- Estado vacío con Gatito 3D Estático -->
+    <!-- Estado vacío con Gatito en Caja -->
     <div id="drawer-empty-state" class="p-8 text-center my-auto">
-      <div class="w-28 h-28 mx-auto mb-2 kitten-3d-shadow">
-        <svg viewBox="0 0 140 140" class="w-full h-full" fill="none">
-          <ellipse cx="70" cy="122" rx="55" ry="12" fill="rgba(3,20,13,0.3)"/>
-          <path d="M22 85 L70 102 L118 85 L110 118 L70 128 L30 118 Z" fill="#8B5E3C" stroke="#A77B54" stroke-width="2"/>
-          <path d="M22 85 L70 102 L70 128 L30 118 Z" fill="#6F4827"/>
-          <ellipse cx="70" cy="56" rx="36" ry="30" fill="#0D3B29"/>
-          <ellipse cx="56" cy="54" rx="5.5" ry="6.5" fill="#34D399"/>
-          <circle cx="54" cy="51" r="2" fill="#ffffff"/>
-          <ellipse cx="84" cy="54" rx="5.5" ry="6.5" fill="#34D399"/>
-          <circle cx="82" cy="51" r="2" fill="#ffffff"/>
-          <polygon points="70,64 66,60 74,60" fill="#fca5a5"/>
-          <path d="M70 64 L70 68 M66 69 Q70 71 74 69" stroke="#A7F3D0" stroke-width="2" stroke-linecap="round"/>
-          <path d="M70 30 Q80 20 74 12 Q64 16 70 30 Z" fill="#34d399"/>
-        </svg>
-      </div>
+      <img src="cat-box-cart.png" alt="Gatito en Caja" class="w-28 h-28 mx-auto mb-3 object-contain kitten-3d-shadow">
       <h4 class="font-extrabold text-white text-sm">Tu cesta en Iquitos está vacía</h4>
       <p class="text-xs text-emerald-200/70 mt-1 max-w-xs mx-auto">
         Rescata un juane o pan de piso hoy y apoya a los pequeños huariques de tu barrio.
@@ -773,6 +842,17 @@
       <button onclick="toggleReservationsDrawer(); scrollToOffers()" class="mt-4 px-5 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black rounded-full shadow-lg transition">
         Ver ofertas del día
       </button>
+    </div>
+
+    <!-- Resumen Acumulado y Ayuda de Cancelación -->
+    <div id="drawer-summary-footer" class="hidden p-4 bg-[#092D1F] border-t border-emerald-500/30 space-y-2">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-bold text-emerald-200/85 uppercase tracking-wider">Total acumulado:</span>
+        <span id="drawer-total-soles" class="text-xl font-black text-emerald-300">S/ 0.00</span>
+      </div>
+      <p class="text-[11px] text-emerald-200/65">
+        ¿Te equivocaste de pedido? Usa el botón de cancelación en cada producto.
+      </p>
     </div>
 
   </div>
@@ -933,6 +1013,22 @@
     </div>
   </div>
 
+
+  <!-- BOTÓN FLOTANTE GIGANTE Y LLAMATIVO: PUBLICAR EXCEDENTES -->
+  <button onclick="openMerchantModal('publish')" class="publish-floating-btn fixed bottom-5 right-5 z-40 px-6 sm:px-7 py-4 rounded-full flex items-center gap-3.5 cursor-pointer" title="Publicar Excedentes de Comida (Comercios y Ciudadanos)">
+    <span class="w-10 h-10 rounded-full bg-[#03140D]/15 border border-[#03140D]/25 flex items-center justify-center text-2xl shrink-0">
+      📸
+    </span>
+    <div class="text-left">
+      <span class="block text-[10px] font-black uppercase tracking-wider text-[#062016]/85 leading-none">
+        Comercios y Vecinos
+      </span>
+      <span class="block text-sm sm:text-base font-black tracking-tight text-[#03140D] leading-tight">
+        Publicar Excedentes
+      </span>
+    </div>
+    <svg class="w-5 h-5 text-[#03140D] shrink-0" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+  </button>
 
   <!-- TOAST FLOTANTE -->
   <div id="toast" class="fixed top-6 left-1/2 -translate-x-1/2 z-50 bg-[#092D1F]/95 text-white px-5 py-3 rounded-2xl shadow-2xl flex items-center space-x-2 text-xs font-bold border border-emerald-400/40 transform -translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
